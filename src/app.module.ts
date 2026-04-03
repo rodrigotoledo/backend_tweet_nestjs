@@ -12,6 +12,8 @@ import { TweetController } from './tweet.controller';
 import { TweetService } from './tweet.service';
 import { AuthModule } from './auth/auth.module';
 
+const useMigrations = process.env.USE_MIGRATIONS === 'true';
+
 @Module({
   imports: [
     TypeOrmModule.forRoot({
@@ -22,11 +24,9 @@ import { AuthModule } from './auth/auth.module';
       password: process.env.DATABASE_PASSWORD || 'tweet_password',
       database: process.env.DATABASE_NAME || 'tweet_app',
       entities: [Tweet, User, Comment, Like, Dislike, Retweet],
-      synchronize: process.env.NODE_ENV === 'development' && !process.env.USE_MIGRATIONS,
+      synchronize: process.env.NODE_ENV === 'development' && !useMigrations,
       migrations: ['dist/migrations/*.js'],
-      migrationsRun:
-        process.env.NODE_ENV === 'production' ||
-        process.env.USE_MIGRATIONS === 'true',
+      migrationsRun: process.env.NODE_ENV === 'production' || useMigrations,
       logging: process.env.NODE_ENV === 'development',
     }),
     TypeOrmModule.forFeature([Tweet, User, Comment, Like, Dislike, Retweet]),

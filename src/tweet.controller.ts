@@ -89,13 +89,6 @@ export class TweetController {
     if (!tweet)
       throw new HttpException('Tweet not found', HttpStatus.NOT_FOUND);
     // @ts-ignore
-    if (tweet && tweet.user && tweet.user.id === userId) {
-      throw new HttpException(
-        'You cannot comment on your own tweet',
-        HttpStatus.FORBIDDEN,
-      );
-    }
-    // @ts-ignore
     return this.tweetService.commentTweet(id, userId, content.trim());
   }
 

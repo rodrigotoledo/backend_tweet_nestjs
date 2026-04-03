@@ -110,7 +110,7 @@ export class TweetService {
     };
   }
 
-  // Comment: usuário logado só pode comentar tweets que não são seus
+  // Comment
   async commentTweet(
     tweetId: number,
     userId: number,
@@ -123,11 +123,6 @@ export class TweetService {
     if (!tweet) throw new Error('Tweet not found');
     const user = await this.userRepository.findOne({ where: { id: userId } });
     if (!user) throw new Error('User not found');
-
-    // Impede comentário no próprio tweet
-    if (tweet.user.id === userId) {
-      throw new Error('Você não pode comentar seu próprio tweet.');
-    }
 
     const comment = this.commentRepository.create({ tweet, user, content });
     return this.commentRepository.save(comment);

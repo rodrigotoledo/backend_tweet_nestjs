@@ -1,4 +1,8 @@
-import { Injectable, UnauthorizedException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+} from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
@@ -37,8 +41,17 @@ export class AuthService {
     password_confirmation: string,
   ) {
     if (password !== password_confirmation) {
-      throw new Error('Passwords do not match');
+      throw new BadRequestException('Passwords do not match');
     }
+
+    const existingUser = await this.userRepository.findOne({
+      where: [{ username }, { email }],
+    });
+
+    if (existingUser) {
+      throw new ConflictException('Username or email already exists');
+    }
+
     const hash = await bcrypt.hash(password, 10);
     const user = this.userRepository.create({
       name,
